@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMDOK Prodi — Sistem Manajemen Dokumen &amp; Akreditasi</title>
+  <style>
+    :root {
+      --primary: #1f108e;
+      --primary-hover: #170b6d;
+      --primary-soft: #eef0ff;
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --border: #dfe3ec;
+      --text: #1a1c1f;
+      --text-muted: #5a6070;
+      --success: #0f766e;
+      --success-bg: #e6f7f5;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-block-size: 100dvh;
+    }
+
+    [hidden] { display: none !important; }
+
+    /* ===== LOGIN SCREEN ===== */
+    .login-shell {
+      min-block-size: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #1b1073 0%, #2a1ba8 55%, #12285c 100%);
+    }
+
+    .login-card {
+      inline-size: min(430px, 100%);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    .login-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-block-end: 0.75rem;
+    }
+
+    .login-card h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.45rem;
+      color: var(--primary);
+    }
+
+    .login-card p {
+      margin: 0 0 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .login-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-block-end: 1rem;
+    }
+
+    /* ===== HEADER & NAV ===== */
+    .site-header {
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    .header-inner {
+      max-inline-size: 1340px;
+      margin-inline: auto;
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .site-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      border-block-end: 2px solid transparent;
+      color: rgba(255, 255, 255, 0.86);
+      padding: 0.45rem 0.8rem;
+      border-radius: 7px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .nav-btn[aria-current="page"] {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-weight: 700;
+      border-block-end-color: #fbbf24;
+    }
+
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      color: #eef0ff;
+    }
+
+    /* ===== LAYOUT & COMPONENTS ===== */
+    .container {
+      max-inline-size: 1340px;
+      margin-inline: auto;
+      padding: 1.4rem 1.25rem 3rem;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-block-end: 1.15rem;
+    }
+
+    .page-header h2 {
+      margin: 0 0 0.2rem;
+      font-size: 1.4rem;
+      color: var(--primary);
+    }
+
+    .page-subtitle { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.95rem;
+      margin-block-end: 1.2rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-block-start: 0.2rem;
+      color: var(--primary);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-block-end: 0.95rem;
+    }
+
+    input[type="text"], input[type="search"], input[type="password"],
+    input[type="url"], input[type="date"], input[type="email"], select, textarea {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.52rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      inline-size: 100%;
+    }
+
+    .toolbar input, .toolbar select { inline-size: auto; }
+    .toolbar .search-input { flex: 1 1 240px; min-inline-size: 200px; }
+
+    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font: inherit;
+      font-size: 0.87rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #f1f3f8; }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-end: 0.9rem; }
+    .chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-info { background: var(--info-bg); color: var(--info); }
+    .badge-neutral { background: #eceff5; color: #475569; }
+
+    .tag-pill {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 0.12rem 0.45rem;
+      border-radius: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin: 0.1rem;
+    }
+
+    /* ===== RESPONSIVE TABLE ===== */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(620px, 70dvh);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      container-type: inline-size;
+    }
+
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.87rem; }
+    caption.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    thead { position: sticky; inset-block-start: 0; z-index: 2; }
+    th {
+      background: #f1f3f9;
+      color: #2b3140;
+      text-align: start;
+      font-weight: 700;
+      padding: 0.72rem 0.82rem;
+      border-block-end: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 0.68rem 0.82rem; border-block-end: 1px solid #eef0f6; vertical-align: top; }
+    tbody tr:hover td { background: #fafbff; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.81rem; }
+
+    .progress-track { inline-size: 100%; block-size: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+    .progress-fill { block-size: 100%; background: var(--primary); border-radius: 999px; }
+
+    /* ===== NATIVE MODAL DIALOG ===== */
+    dialog:modal {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0;
+      inline-size: min(680px, calc(100dvw - 2rem));
+      max-block-size: calc(100dvh - 3rem);
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.28);
+      overscroll-behavior: contain;
+      background: var(--surface);
+      color: var(--text);
+    }
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dialog-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.95rem 1.2rem; border-block-end: 1px solid var(--border);
+    }
+    .dialog-header h1 { margin: 0; font-size: 1.12rem; color: var(--primary); }
+    .dialog-body { padding: 1.1rem 1.2rem; overflow: auto; max-block-size: calc(100dvh - 12rem); }
+    .dialog-footer {
+      display: flex; justify-content: flex-end; gap: 0.5rem;
+      padding: 0.85rem 1.2rem; border-block-start: 1px solid var(--border); background: #f9fafc;
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.28rem; margin-block-end: 0.75rem; }
+    .form-grid .form-group { margin-block-end: 0; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: #334155; }
+
+    .toast {
+      position: fixed; inset-block-end: 1.2rem; inset-inline-end: 1.2rem; z-index: 999;
+      background: #1e293b; color: #fff; padding: 0.72rem 1.05rem; border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22); font-size: 0.87rem;
+      opacity: 0; pointer-events: none; transform: translateY(8px); transition: 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--success); }
+
+    .empty-state { text-align: center; padding: 2.2rem 1rem; color: var(--text-muted); }
+
+    @container (width < 640px) {
+      table.responsive-stack, table.responsive-stack thead, table.responsive-stack tbody,
+      table.responsive-stack tr, table.responsive-stack td { display: block; }
+      table.responsive-stack thead { display: none; }
+      table.responsive-stack tr { border-block-end: 2px solid var(--border); padding: 0.6rem 0.75rem; }
+      table.responsive-stack td { border: 0; padding: 0.22rem 0; display: flex; justify-content: space-between; gap: 0.75rem; }
+      table.responsive-stack td::before { content: attr(data-label); font-weight: 700; color: var(--text-muted); flex-shrink: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. HALAMAN LOGIN WAJIB ==================== -->
+  <section id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="login-logo">SIMDOK PRODI · PORTAL TERPADU</div>
+      <h1>Masuk ke SIMDOK Prodi</h1>
+      <p>Silakan masukkan <strong>username</strong> dan <strong>password</strong> resmi Anda untuk mengakses dokumen &amp; dashboard akreditasi.</p>
+
+      <div id="loginError" class="login-error" role="alert" hidden></div>
+
+      <form id="loginForm">
+        <div id="apiConfigBox" class="form-group" hidden>
+          <label for="apiUrlInput">URL Web App Google Apps Script (/exec)</label>
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+
+        <div class="form-group">
+          <label for="loginUsername">Username atau Email</label>
+          <input type="text" id="loginUsername" autocomplete="username" required placeholder="Contoh: admin atau asesor">
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Masukkan password">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btnLogin" style="inline-size:100%;margin-block-start:0.4rem;">
+          Masuk ke Portal
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 2. APLIKASI TERPADU (SPA) ==================== -->
+  <div id="appView" hidden>
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span>SIMDOK Prodi</span>
+          <span class="brand-badge">Akreditasi &amp; SPMI</span>
+        </div>
+
+        <nav class="site-nav" aria-label="Navigasi Utama">
+          <ul id="navTabs">
+            <li><button type="button" class="nav-btn" data-tab="asesor" aria-current="page">Portal Asesor</button></li>
+            <li><button type="button" class="nav-btn" data-tab="dashboard">Dashboard K1–K9</button></li>
+            <li id="navMasterItem" hidden><button type="button" class="nav-btn" data-tab="master">Master Dokumen</button></li>
+            <li id="navApprovalItem" hidden><button type="button" class="nav-btn" data-tab="persetujuan">Antrean Persetujuan</button></li>
+            <li id="navUsersItem" hidden><button type="button" class="nav-btn" data-tab="users">Kelola Pengguna</button></li>
+          </ul>
+        </nav>
+
+        <div class="user-actions">
+          <span class="user-pill" id="headerUserPill">-</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnOpenPass">Ganti Password</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnLogout">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: PORTAL ASESOR -->
+      <section id="tab-asesor" class="tab-panel">
+        <div class="page-header">
+          <div>
+            <h2>Portal Bukti Dokumen Akreditasi (Asesor)</h2>
+            <p class="page-subtitle">Menampilkan dokumen berstatus <strong>Disetujui (Final)</strong> yang telah terverifikasi Prodi.</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <span id="asesorUpdated" class="badge badge-neutral">Memuat...</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadAsesorTab()">Muat Ulang</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Dokumen Final</div><div class="kpi-value" id="aKpiFinal">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Menunggu Review</div><div class="kpi-value" id="aKpiPending" style="color:var(--info);">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Hasil Filter</div><div class="kpi-value" id="aKpiFiltered" style="color:var(--success);">0</div></div>
+        </div>
+
+        <div class="card">
+          <div class="chip-row" id="kriteriaChips">
+            <button type="button" class="chip active" data-tag="">Semua</button>
+            <button type="button" class="chip" data-tag="K1">K1 · VMTS</button>
+            <button type="button" class="chip" data-tag="K2">K2 · Tata Pamong</button>
+            <button type="button" class="chip" data-tag="K3">K3 · Mahasiswa</button>
+            <button type="button" class="chip" data-tag="K4">K4 · SDM</button>
+            <button type="button" class="chip" data-tag="K5">K5 · Sarpras</button>
+            <button type="button" class="chip" data-tag="K6">K6 · Pendidikan</button>
+            <button type="button" class="chip" data-tag="K7">K7 · Penelitian</button>
+            <button type="button" class="chip" data-tag="K8">K8 · PkM</button>
+            <button type="button" class="chip" data-tag="K9">K9 · Luaran</button>
+          </div>
+          <div class="toolbar">
+            <input type="search" id="aSearch" class="search-input" placeholder="Cari judul, ID, LKPS, atau pemilik...">
+            <select id="aKat"><option value="">Semua Kategori</option></select>
+            <select id="aThn"><option value="">Semua Tahun</option></select>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="capAsesor" class="table-wrapper">
+            <table class="responsive-stack">
+              <caption id="capAsesor" class="sr-only">Dokumen Final Akreditasi</caption>
+              <thead><tr><th>ID &amp; LKPS</th><th>Judul Dokumen</th><th>Kategori</th><th>Kriteria</th><th>Tahun</th><th>Masa Berlaku</th><th>File</th></tr></thead>
+              <tbody id="aTableBody"><tr><td colspan="7" class="empty-state">Memuat data...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DASHBOARD K1-K9 -->
+      <section id="tab-dashboard" class="tab-panel" hidden>
+        <div class="page-header">
+          <div>
+            <h2>Dashboard Kesiapan Akreditasi (K1–K9)</h2>
+            <p class="page-subtitle">Rekap real-time kelengkapan bukti dokumen dan peringatan masa berlaku.</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnExportCsv">Ekspor CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="loadDashboardTab()">Muat Ulang</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Dokumen</div><div class="kpi-value" id="dKpiTotal">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Final</div><div class="kpi-value" id="dKpiFinal" style="color:var(--success);">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Review</div><div class="kpi-value" id="dKpiReview" style="color:var(--info);">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Draft/Revisi</div><div class="kpi-value" id="dKpiRevisi" style="color:var(--warning);">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Segera Habis / Expired</div><div class="kpi-value" id="dKpiExp" style="color:var(--danger);">0</div></div>
+        </div>
+
+        <div class="card" style="margin-block-end:1.15rem;">
+          <h3 style="margin-block-start:0;color:var(--primary);">Rekap Kriteria K1–K9</h3>
+          <div tabindex="0" role="region" aria-labelledby="capKriteria" class="table-wrapper">
+            <table class="responsive-stack">
+              <caption id="capKriteria" class="sr-only">Rekap Kriteria K1 sampai K9</caption>
+              <thead><tr><th>Kode</th><th>Kriteria</th><th>Total</th><th>Final</th><th>Review</th><th>Draft/Revisi</th><th style="min-inline-size:170px;">Kesiapan</th></tr></thead>
+              <tbody id="dKriteriaBody"><tr><td colspan="7" class="empty-state">Memuat...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-block-start:0;color:var(--danger);">Peringatan Masa Berlaku</h3>
+          <div tabindex="0" role="region" aria-labelledby="capExp" class="table-wrapper">
+            <table class="responsive-stack">
+              <caption id="capExp" class="sr-only">Dokumen Segera Habis dan Kedaluwarsa</caption>
+              <thead><tr><th>ID</th><th>Judul</th><th>Pemilik</th><th>Berakhir</th><th>Status</th></tr></thead>
+              <tbody id="dExpBody"><tr><td colspan="5" class="empty-state">Memuat...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MASTER DOKUMEN -->
+      <section id="tab-master" class="tab-panel" hidden>
+        <div class="page-header">
+          <div>
+            <h2>Master Dokumen Program Studi</h2>
+            <p class="page-subtitle">Tambah, edit, upload file ke Google Drive, dan kelola metadata dokumen.</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadMasterTab()">Muat Ulang</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddDoc">+ Tambah Dokumen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <input type="search" id="mSearch" class="search-input" placeholder="Cari ID, judul, pemilik, tag K1-K9, atau LKPS...">
+            <select id="mStatus">
+              <option value="">Semua Status</option>
+              <option value="Disetujui (Final)">Disetujui (Final)</option>
+              <option value="Menunggu Review">Menunggu Review</option>
+              <option value="Perlu Revisi">Perlu Revisi</option>
+              <option value="Draft">Draft</option>
+            </select>
+            <select id="mValidity">
+              <option value="">Semua Masa Berlaku</option>
+              <option value="Berlaku">Berlaku</option>
+              <option value="Segera Habis">Segera Habis</option>
+              <option value="Kedaluwarsa">Kedaluwarsa</option>
+            </select>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="capMaster" class="table-wrapper">
+            <table class="responsive-stack">
+              <caption id="capMaster" class="sr-only">Tabel Master Dokumen</caption>
+              <thead><tr><th>ID &amp; LKPS</th><th>Judul &amp; Kategori</th><th>Kriteria</th><th>Pemilik</th><th>Status</th><th>Berlaku</th><th>Aksi</th></tr></thead>
+              <tbody id="mTableBody"><tr><td colspan="7" class="empty-state">Memuat...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ANTREAN PERSETUJUAN -->
+      <section id="tab-persetujuan" class="tab-panel" hidden>
+        <div class="page-header">
+          <div>
+            <h2>Antrean Persetujuan &amp; Audit Trail (PPEPP)</h2>
+            <p class="page-subtitle">Verifikasi dokumen sebelum tayang di Portal Asesor.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="loadApprovalTab()">Muat Ulang</button>
+        </div>
+
+        <div class="card" style="margin-block-end:1.15rem;">
+          <h3 style="margin-block-start:0;color:var(--primary);">Menunggu Verifikasi (<span id="qCount">0</span>)</h3>
+          <div tabindex="0" role="region" aria-labelledby="capQueue" class="table-wrapper">
+            <table class="responsive-stack">
+              <caption id="capQueue" class="sr-only">Antrean Persetujuan</caption>
+              <thead><tr><th>ID</th><th>Judul &amp; Kategori</th><th>Kriteria</th><th>Pemilik</th><th>Status</th><th>Catatan</th><th>Keputusan</th></tr></thead>
+              <tbody id="qTableBody"><tr><td colspan="7" class="empty-state">Memuat...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-block-start:0;color:var(--primary);">Riwayat Audit Trail Terbaru</h3>
+          <div tabindex="0" role="region" aria-labelledby="capLogs" class="table-wrapper">
+            <table class="responsive-stack">
+              <caption id="capLogs" class="sr-only">Log Aktivitas</caption>
+              <thead><tr><th>Waktu</th><th>Aktor</th><th>ID</th><th>Aksi</th><th>Perubahan</th><th>Catatan</th></tr></thead>
+              <tbody id="lTableBody"><tr><td colspan="6" class="empty-state">Memuat...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: KELOLA PENGGUNA (KHUSUS ADMIN) -->
+      <section id="tab-users" class="tab-panel" hidden>
+        <div class="page-header">
+          <div>
+            <h2>Kelola Pengguna SIMDOK</h2>
+            <p class="page-subtitle">Tambah akun dosen, kaprodi, atau tim asesor dan atur hak aksesnya.</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadUsersTab()">Muat Ulang</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddUser">+ Tambah Pengguna</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div tabindex="0" role="region" aria-labelledby="capUsers" class="table-wrapper">
+            <table class="responsive-stack">
+              <caption id="capUsers" class="sr-only">Daftar Pengguna SIMDOK</caption>
+              <thead><tr><th>Username</th><th>Nama</th><th>Email</th><th>Jabatan</th><th>Hak Akses</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="uTableBody"><tr><td colspan="7" class="empty-state">Memuat...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: TAMBAH/EDIT DOKUMEN -->
+  <dialog id="docDialog" closedby="any" aria-labelledby="docDialogTitle">
+    <div class="dialog-header">
+      <h1 id="docDialogTitle">Tambah Dokumen</h1>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="docDialog.close()" aria-label="Tutup">✕</button>
+    </div>
+    <form id="docForm">
+      <div class="dialog-body">
+        <input type="hidden" id="fId"><input type="hidden" id="fTanggalUpload">
+        <div class="form-grid">
+          <div class="form-group full"><label for="fJudul">Judul Dokumen *</label><input type="text" id="fJudul" required autofocus></div>
+          <div class="form-group"><label for="fKategori">Kategori</label><input type="text" id="fKategori" placeholder="Kurikulum, SK, SOP"></div>
+          <div class="form-group"><label for="fJenisFile">Jenis File</label><select id="fJenisFile"><option>PDF</option><option>DOCX</option><option>XLSX</option><option>Google Docs/Sheets</option><option>Folder Drive</option></select></div>
+          <div class="form-group"><label for="fTahun">Tahun Akademik</label><input type="text" id="fTahun" placeholder="2025/2026"></div>
+          <div class="form-group"><label for="fTags">Tag Kriteria (koma)</label><input type="text" id="fTags" placeholder="K1, K6"></div>
+          <div class="form-group"><label for="fLkps">Kode Butir LKPS</label><input type="text" id="fLkps" placeholder="5.a"></div>
+          <div class="form-group"><label for="fPemilik">Pemilik / PIC</label><input type="text" id="fPemilik"></div>
+          <div class="form-group"><label for="fStatus">Status</label><select id="fStatus"><option value="Draft">Draft</option><option value="Menunggu Review">Menunggu Review</option><option value="Perlu Revisi">Perlu Revisi</option><option value="Disetujui (Final)" id="optFinal">Disetujui (Final)</option></select></div>
+          <div class="form-group"><label for="fTglBerlaku">Tgl Berlaku</label><input type="date" id="fTglBerlaku"></div>
+          <div class="form-group"><label for="fTglKedaluwarsa">Tgl Kedaluwarsa</label><input type="date" id="fTglKedaluwarsa"></div>
+          <div class="form-group full">
+            <label for="fUploadFile">Upload Langsung ke Google Drive (maks 10 MB)</label>
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+              <input type="file" id="fUploadFile" style="inline-size:auto;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnUploadDrive">Upload ke Drive</button>
+              <span id="uploadStatus" style="font-size:0.82rem;color:var(--text-muted);"></span>
+            </div>
+          </div>
+          <div class="form-group full"><label for="fLinkDrive">Link Google Drive</label><input type="url" id="fLinkDrive" placeholder="https://drive.google.com/..."></div>
+          <div class="form-group full"><label for="fCatatan">Catatan</label><textarea id="fCatatan" rows="2"></textarea></div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="docDialog.close()">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveDoc">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: VERIFIKASI DOKUMEN -->
+  <dialog id="reviewDialog" closedby="any" aria-labelledby="reviewDialogTitle">
+    <div class="dialog-header">
+      <h1 id="reviewDialogTitle">Verifikasi Dokumen</h1>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="reviewDialog.close()" aria-label="Tutup">✕</button>
+    </div>
+    <form id="reviewForm">
+      <div class="dialog-body">
+        <input type="hidden" id="rDocId">
+        <p id="rDocSummary" style="margin-block-start:0;font-weight:700;"></p>
+        <div class="form-group">
+          <label for="rStatus">Keputusan Status</label>
+          <select id="rStatus" required autofocus>
+            <option value="Disetujui (Final)">Disetujui (Final) — Tayang di Portal Asesor</option>
+            <option value="Perlu Revisi">Perlu Revisi — Kembalikan ke Pemilik</option>
+            <option value="Menunggu Review">Tetap Menunggu Review</option>
+          </select>
+        </div>
+        <div class="form-group"><label for="rCatatan">Catatan Verifikator</label><textarea id="rCatatan" rows="3"></textarea></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="reviewDialog.close()">Batal</button>
+        <button type="submit" class="btn btn-success" id="btnSubmitReview">Simpan Keputusan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: TAMBAH/EDIT USER -->
+  <dialog id="userDialog" closedby="any" aria-labelledby="userDialogTitle">
+    <div class="dialog-header">
+      <h1 id="userDialogTitle">Tambah Pengguna</h1>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="userDialog.close()" aria-label="Tutup">✕</button>
+    </div>
+    <form id="userForm">
+      <div class="dialog-body">
+        <div class="form-grid">
+          <div class="form-group"><label for="uUsername">Username *</label><input type="text" id="uUsername" required autofocus></div>
+          <div class="form-group"><label for="uPassword">Password (kosongkan jika tidak ubah)</label><input type="password" id="uPassword" placeholder="Min. 6 karakter"></div>
+          <div class="form-group"><label for="uNama">Nama Lengkap *</label><input type="text" id="uNama" required></div>
+          <div class="form-group"><label for="uEmail">Email</label><input type="email" id="uEmail"></div>
+          <div class="form-group"><label for="uJabatan">Jabatan / Unit</label><input type="text" id="uJabatan" placeholder="Dosen / Kaprodi / Asesor"></div>
+          <div class="form-group"><label for="uAkses">Hak Akses</label><select id="uAkses"><option value="Asesor">Asesor (Lihat Final & Dashboard)</option><option value="Operator">Operator / Dosen (Upload & Edit)</option><option value="Approval">Approval / Kaprodi (Setujui Dokumen)</option><option value="Admin">Admin (Akses Penuh)</option></select></div>
+          <div class="form-group"><label for="uStatus">Status</label><select id="uStatus"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="userDialog.close()">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveUser">Simpan Pengguna</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: GANTI PASSWORD -->
+  <dialog id="passDialog" closedby="any" aria-labelledby="passDialogTitle">
+    <div class="dialog-header">
+      <h1 id="passDialogTitle">Ganti Password</h1>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="passDialog.close()" aria-label="Tutup">✕</button>
+    </div>
+    <form id="passForm">
+      <div class="dialog-body">
+        <div class="form-group"><label for="pOld">Password Lama *</label><input type="password" id="pOld" required autofocus></div>
+        <div class="form-group"><label for="pNew">Password Baru (min. 6 karakter) *</label><input type="password" id="pNew" required minlength="6"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" onclick="passDialog.close()">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btnSavePass">Perbarui Password</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="simdokToast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI: Tempel URL Web App Google Apps Script Anda di bawah ini!
+    // Contoh: 'https://script.google.com/macros/s/AKfycbx.../exec'
+    // =========================================================================
+    const DEFAULT_API_URL = '';
+
+    let API_URL = DEFAULT_API_URL || localStorage.getItem('simdok_api_url') || '';
+    let AUTH_TOKEN = sessionStorage.getItem('simdok_token') || '';
+    let CURRENT_USER = null;
+
+    let finalDocs = [];
+    let selectedTag = '';
+    let dashCache = null;
+    let masterCache = [];
+    let queueCache = [];
+    let usersCache = [];
+
+    const docDialog = document.getElementById('docDialog');
+    const reviewDialog = document.getElementById('reviewDialog');
+    const userDialog = document.getElementById('userDialog');
+    const passDialog = document.getElementById('passDialog');
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function safeUrl(u) { const t = String(u || '').trim(); return /^https?:\/\//i.test(t) ? t : ''; }
+    function showToast(msg, type) {
+      const el = document.getElementById('simdokToast');
+      el.textContent = msg;
+      el.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove('show'), 3500);
+    }
+    function badgeStatus(s) {
+      if (s === 'Disetujui (Final)') return '<span class="badge badge-success">Disetujui (Final)</span>';
+      if (s === 'Menunggu Review') return '<span class="badge badge-info">Menunggu Review</span>';
+      if (s === 'Perlu Revisi') return '<span class="badge badge-warning">Perlu Revisi</span>';
+      return '<span class="badge badge-neutral">' + escapeHtml(s || 'Draft') + '</span>';
+    }
+    function badgeValid(s) {
+      if (s === 'Kedaluwarsa') return '<span class="badge badge-danger">Kedaluwarsa</span>';
+      if (s === 'Segera Habis') return '<span class="badge badge-warning">Segera Habis</span>';
+      return '<span class="badge badge-success">Berlaku</span>';
+    }
+
+    // Fallback light-dismiss dialog
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+      document.querySelectorAll('dialog[closedby="any"]').forEach(d => {
+        let down = false;
+        d.addEventListener('pointerdown', e => { down = outside(e, d); });
+        d.addEventListener('pointerup', e => { if (down && outside(e, d)) d.close(); });
+      });
+    }
+
+    // ===== API CALLER (CORS-friendly text/plain) =====
+    async function apiCall(action, data = {}) {
+      if (!API_URL) throw new Error('URL Backend Google Apps Script belum diisi.');
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, token: AUTH_TOKEN, data })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (String(json.error || '').startsWith('SESI_HABIS')) {
+          forceLogout('Sesi Anda telah berakhir. Silakan login kembali.');
+        }
+        throw new Error(json.error || 'Terjadi kesalahan server.');
+      }
+      return json.data;
+    }
+
+    // ===== LOGIN / SESSION =====
+    function showLogin(errMsg) {
+      document.getElementById('appView').hidden = true;
+      document.getElementById('loginView').hidden = false;
+      document.getElementById('apiConfigBox').hidden = Boolean(DEFAULT_API_URL);
+      if (!DEFAULT_API_URL) document.getElementById('apiUrlInput').value = API_URL;
+      const errBox = document.getElementById('loginError');
+      if (errMsg) { errBox.textContent = errMsg; errBox.hidden = false; }
+      else { errBox.hidden = true; }
+    }
+
+    function enterApp(user) {
+      CURRENT_USER = user;
+      document.getElementById('loginView').hidden = true;
+      document.getElementById('appView').hidden = false;
+      document.getElementById('headerUserPill').textContent = `${user.nama} · ${user.role}`;
+      document.getElementById('navMasterItem').hidden = !user.canEdit;
+      document.getElementById('navApprovalItem').hidden = !user.canApprove;
+      document.getElementById('navUsersItem').hidden = !user.isAdmin;
+      document.getElementById('optFinal').hidden = !user.canApprove;
+      switchTab('asesor');
+    }
+
+    function forceLogout(reason) {
+      AUTH_TOKEN = '';
+      CURRENT_USER = null;
+      sessionStorage.removeItem('simdok_token');
+      showLogin(reason || '');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!DEFAULT_API_URL) {
+        API_URL = document.getElementById('apiUrlInput').value.trim();
+        localStorage.setItem('simdok_api_url', API_URL);
+      }
+      const btn = document.getElementById('btnLogin');
+      const errBox = document.getElementById('loginError');
+      errBox.hidden = true;
+      btn.disabled = true; btn.textContent = 'Memverifikasi...';
+      try {
+        const res = await apiCall('login', {
+          username: document.getElementById('loginUsername').value.trim(),
+          password: document.getElementById('loginPassword').value
+        });
+        AUTH_TOKEN = res.token;
+        sessionStorage.setItem('simdok_token', AUTH_TOKEN);
+        document.getElementById('loginPassword').value = '';
+        enterApp(res.user);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.hidden = false;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Masuk ke Portal';
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      try { await apiCall('logout'); } catch (_) {}
+      forceLogout('');
+    });
+
+    // ===== TAB NAVIGATION =====
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = (p.id !== 'tab-' + tab); });
+      document.querySelectorAll('#navTabs .nav-btn').forEach(b => {
+        if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+      if (tab === 'asesor') loadAsesorTab();
+      if (tab === 'dashboard') loadDashboardTab();
+      if (tab === 'master') loadMasterTab();
+      if (tab === 'persetujuan') loadApprovalTab();
+      if (tab === 'users') loadUsersTab();
+    }
+
+    document.getElementById('navTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.nav-btn');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    // ===== TAB 1: ASESOR =====
+    async function loadAsesorTab() {
+      try {
+        const res = await apiCall('getFinal');
+        finalDocs = res.documents || [];
+        document.getElementById('aKpiFinal').textContent = res.totalFinal || 0;
+        document.getElementById('aKpiPending').textContent = res.pendingCount || 0;
+        document.getElementById('asesorUpdated').textContent = 'Update: ' + (res.updatedAt || '-');
+        const kats = [...new Set(finalDocs.map(d => d.kategori).filter(Boolean))].sort();
+        const thns = [...new Set(finalDocs.map(d => d.tahunAkademik).filter(Boolean))].sort().reverse();
+        document.getElementById('aKat').innerHTML = '<option value="">Semua Kategori</option>' + kats.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+        document.getElementById('aThn').innerHTML = '<option value="">Semua Tahun</option>' + thns.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+        renderAsesorTable();
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function renderAsesorTable() {
+      const q = document.getElementById('aSearch').value.trim().toLowerCase();
+      const kat = document.getElementById('aKat').value;
+      const thn = document.getElementById('aThn').value;
+      const list = finalDocs.filter(d => {
+        if (selectedTag && !(d.tags || []).includes(selectedTag)) return false;
+        if (kat && d.kategori !== kat) return false;
+        if (thn && d.tahunAkademik !== thn) return false;
+        if (q && ![d.id, d.judul, d.kategori, d.pemilik, d.kodeButirLKPS, d.tagKriteria].join(' ').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('aKpiFiltered').textContent = list.length;
+      const tb = document.getElementById('aTableBody');
+      if (!list.length) { tb.innerHTML = '<tr><td colspan="7" class="empty-state">Tidak ada dokumen final yang cocok.</td></tr>'; return; }
+      tb.innerHTML = list.map(d => {
+        const href = safeUrl(d.linkDrive);
+        const tags = (d.tags || []).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('');
+        const lkps = d.kodeButirLKPS ? `<div><span class="badge badge-info">LKPS ${escapeHtml(d.kodeButirLKPS)}</span></div>` : '';
+        return `<tr>
+          <td data-label="ID & LKPS"><div class="mono">${escapeHtml(d.id)}</div>${lkps}</td>
+          <td data-label="Judul"><strong>${escapeHtml(d.judul)}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(d.jenisFile)} · ${escapeHtml(d.pemilik || '-')}</div></td>
+          <td data-label="Kategori">${escapeHtml(d.kategori || '-')}</td>
+          <td data-label="Kriteria">${tags || '-'}</td>
+          <td data-label="Tahun">${escapeHtml(d.tahunAkademik || '-')}</td>
+          <td data-label="Berlaku">${badgeValid(d.statusBerlaku)}<div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(d.tanggalKedaluwarsa || '-')}</div></td>
+          <td data-label="File">${href ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Buka</a>` : '<span class="badge badge-neutral">-</span>'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('kriteriaChips').addEventListener('click', e => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      document.querySelectorAll('#kriteriaChips .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active'); selectedTag = c.dataset.tag || ''; renderAsesorTable();
+    });
+    ['aSearch','aKat','aThn'].forEach(id => document.getElementById(id).addEventListener('input', renderAsesorTable));
+
+    // ===== TAB 2: DASHBOARD =====
+    async function loadDashboardTab() {
+      try {
+        const data = await apiCall('getDashboard');
+        dashCache = data;
+        document.getElementById('dKpiTotal').textContent = data.kpi.total;
+        document.getElementById('dKpiFinal').textContent = data.kpi.final;
+        document.getElementById('dKpiReview').textContent = data.kpi.review;
+        document.getElementById('dKpiRevisi').textContent = data.kpi.revisiDraft;
+        document.getElementById('dKpiExp').textContent = data.kpi.expiringOrExpired;
+        document.getElementById('dKriteriaBody').innerHTML = (data.kriteria || []).map(k => {
+          const col = k.persenFinal >= 80 ? 'var(--success)' : (k.persenFinal >= 40 ? 'var(--primary)' : 'var(--warning)');
+          return `<tr>
+            <td data-label="Kode"><span class="tag-pill">${escapeHtml(k.kode)}</span></td>
+            <td data-label="Kriteria"><strong>${escapeHtml(k.nama)}</strong></td>
+            <td data-label="Total">${k.total}</td>
+            <td data-label="Final"><span class="badge badge-success">${k.final}</span></td>
+            <td data-label="Review"><span class="badge badge-info">${k.review}</span></td>
+            <td data-label="Draft/Revisi"><span class="badge badge-warning">${k.revisiDraft}</span></td>
+            <td data-label="Kesiapan"><div style="display:flex;align-items:center;gap:0.5rem;"><div class="progress-track"><div class="progress-fill" style="inline-size:${k.persenFinal}%;background:${col};"></div></div><strong>${k.persenFinal}%</strong></div></td>
+          </tr>`;
+        }).join('');
+        const exps = data.expiringDocs || [];
+        document.getElementById('dExpBody').innerHTML = exps.length ? exps.map(d => `<tr>
+          <td data-label="ID" class="mono">${escapeHtml(d.id)}</td>
+          <td data-label="Judul"><strong>${escapeHtml(d.judul)}</strong></td>
+          <td data-label="Pemilik">${escapeHtml(d.pemilik || '-')}</td>
+          <td data-label="Berakhir">${escapeHtml(d.tanggalKedaluwarsa || '-')}</td>
+          <td data-label="Status">${badgeValid(d.statusBerlaku)}</td>
+        </tr>`).join('') : '<tr><td colspan="5" class="empty-state">Semua dokumen dalam status berlaku aman.</td></tr>';
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      if (!dashCache) return;
+      const rows = [['Kode','Kriteria','Total','Final','Review','Draft/Revisi','Persen Final']];
+      dashCache.kriteria.forEach(k => rows.push([k.kode, k.nama, k.total, k.final, k.review, k.revisiDraft, k.persenFinal + '%']));
+      const blob = new Blob([rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Rekap_Akreditasi_SIMDOK.csv'; a.click();
+    });
+
+    // ===== TAB 3: MASTER DOKUMEN =====
+    async function loadMasterTab() {
+      try {
+        const res = await apiCall('getAll');
+        masterCache = res.documents || [];
+        renderMasterTable();
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function renderMasterTable() {
+      const q = document.getElementById('mSearch').value.trim().toLowerCase();
+      const st = document.getElementById('mStatus').value;
+      const vl = document.getElementById('mValidity').value;
+      const list = masterCache.filter(d => {
+        if (st && d.statusPersetujuan !== st) return false;
+        if (vl && d.statusBerlaku !== vl) return false;
+        if (q && ![d.id, d.judul, d.kategori, d.pemilik, d.tagKriteria, d.kodeButirLKPS].join(' ').toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const tb = document.getElementById('mTableBody');
+      if (!list.length) { tb.innerHTML = '<tr><td colspan="7" class="empty-state">Tidak ada dokumen ditemukan.</td></tr>'; return; }
+      tb.innerHTML = list.map(d => {
+        const href = safeUrl(d.linkDrive);
+        const tags = (d.tags || []).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('');
+        return `<tr>
+          <td data-label="ID"><div class="mono">${escapeHtml(d.id)}</div>${d.kodeButirLKPS ? `<span class="badge badge-info">LKPS ${escapeHtml(d.kodeButirLKPS)}</span>`:''}</td>
+          <td data-label="Judul"><strong>${escapeHtml(d.judul)}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(d.kategori || '-')} · ${escapeHtml(d.tahunAkademik || '-')}</div></td>
+          <td data-label="Kriteria">${tags || '-'}</td>
+          <td data-label="Pemilik">${escapeHtml(d.pemilik || '-')}</td>
+          <td data-label="Status">${badgeStatus(d.statusPersetujuan)}</td>
+          <td data-label="Berlaku">${badgeValid(d.statusBerlaku)}</td>
+          <td data-label="Aksi"><div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            ${href ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">File</a>`:''}
+            <button type="button" class="btn btn-primary btn-sm" data-edit="${escapeHtml(d.id)}">Edit</button>
+            ${CURRENT_USER && CURRENT_USER.isAdmin ? `<button type="button" class="btn btn-danger btn-sm" data-del="${escapeHtml(d.id)}">Hapus</button>`:''}
+          </div></td>
+        </tr>`;
+      }).join('');
+    }
+    ['mSearch','mStatus','mValidity'].forEach(id => document.getElementById(id).addEventListener('input', renderMasterTable));
+
+    function openDocModal(doc) {
+      document.getElementById('docForm').reset();
+      document.getElementById('uploadStatus').textContent = '';
+      if (doc) {
+        document.getElementById('docDialogTitle').textContent = 'Edit Dokumen · ' + doc.id;
+        document.getElementById('fId').value = doc.id; document.getElementById('fTanggalUpload').value = doc.tanggalUpload;
+        document.getElementById('fJudul').value = doc.judul; document.getElementById('fKategori').value = doc.kategori;
+        document.getElementById('fJenisFile').value = doc.jenisFile || 'PDF'; document.getElementById('fTahun').value = doc.tahunAkademik;
+        document.getElementById('fTags').value = doc.tagKriteria; document.getElementById('fLkps').value = doc.kodeButirLKPS;
+        document.getElementById('fPemilik').value = doc.pemilik; document.getElementById('fStatus').value = doc.statusPersetujuan || 'Menunggu Review';
+        document.getElementById('fTglBerlaku').value = doc.tanggalBerlaku; document.getElementById('fTglKedaluwarsa').value = doc.tanggalKedaluwarsa;
+        document.getElementById('fLinkDrive').value = doc.linkDrive; document.getElementById('fCatatan').value = doc.catatanRevisi;
+      } else {
+        document.getElementById('docDialogTitle').textContent = 'Tambah Dokumen Baru';
+        document.getElementById('fId').value = ''; document.getElementById('fStatus').value = 'Menunggu Review';
+      }
+      docDialog.showModal();
+    }
+
+    document.getElementById('btnAddDoc').addEventListener('click', () => openDocModal(null));
+    document.getElementById('mTableBody').addEventListener('click', async e => {
+      const ed = e.target.closest('[data-edit]');
+      if (ed) { const d = masterCache.find(x => x.id === ed.dataset.edit); if (d) openDocModal(d); return; }
+      const dl = e.target.closest('[data-del]');
+      if (dl && confirm('Hapus dokumen ' + dl.dataset.del + ' secara permanen?')) {
+        try { await apiCall('deleteDoc', { id: dl.dataset.del }); showToast('Dokumen dihapus.', 'success'); loadMasterTab(); }
+        catch (err) { showToast(err.message, 'error'); }
+      }
+    });
+
+    document.getElementById('btnUploadDrive').addEventListener('click', () => {
+      const file = document.getElementById('fUploadFile').files[0];
+      if (!file) return showToast('Pilih file terlebih dahulu.', 'error');
+      if (file.size > 10 * 1024 * 1024) return showToast('Ukuran file maksimal 10 MB.', 'error');
+      const st = document.getElementById('uploadStatus'); st.textContent = 'Mengunggah...';
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const res = await apiCall('uploadDrive', {
+            base64Data: String(reader.result).split(',')[1],
+            fileName: file.name, mimeType: file.type, kategori: document.getElementById('fKategori').value.trim()
+          });
+          document.getElementById('fLinkDrive').value = res.url;
+          st.textContent = 'Tersimpan: ' + res.fileName;
+          showToast('File berhasil diunggah ke Google Drive.', 'success');
+        } catch (err) { st.textContent = 'Gagal.'; showToast(err.message, 'error'); }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('docForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveDoc'); btn.disabled = true;
+      try {
+        const res = await apiCall('saveDoc', {
+          id: document.getElementById('fId').value.trim(), tanggalUpload: document.getElementById('fTanggalUpload').value.trim(),
+          judul: document.getElementById('fJudul').value.trim(), kategori: document.getElementById('fKategori').value.trim(),
+          jenisFile: document.getElementById('fJenisFile').value, tahunAkademik: document.getElementById('fTahun').value.trim(),
+          tagKriteria: document.getElementById('fTags').value.trim(), kodeButirLKPS: document.getElementById('fLkps').value.trim(),
+          pemilik: document.getElementById('fPemilik').value.trim(), statusPersetujuan: document.getElementById('fStatus').value,
+          tanggalBerlaku: document.getElementById('fTglBerlaku').value, tanggalKedaluwarsa: document.getElementById('fTglKedaluwarsa').value,
+          linkDrive: document.getElementById('fLinkDrive').value.trim(), catatanRevisi: document.getElementById('fCatatan').value.trim()
+        });
+        docDialog.close(); showToast('Dokumen ' + res.id + ' tersimpan.', 'success'); loadMasterTab();
+      } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; }
+    });
+
+    // ===== TAB 4: PERSETUJUAN =====
+    async function loadApprovalTab() {
+      try {
+        const [allRes, logRes] = await Promise.all([apiCall('getAll'), apiCall('getLogs', { limit: 40 })]);
+        queueCache = (allRes.documents || []).filter(d => d.statusPersetujuan === 'Menunggu Review' || d.statusPersetujuan === 'Perlu Revisi');
+        document.getElementById('qCount').textContent = queueCache.length;
+        const tb = document.getElementById('qTableBody');
+        tb.innerHTML = queueCache.length ? queueCache.map(d => {
+          const href = safeUrl(d.linkDrive);
+          return `<tr>
+            <td data-label="ID" class="mono">${escapeHtml(d.id)}</td>
+            <td data-label="Judul"><strong>${escapeHtml(d.judul)}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(d.kategori || '-')}</div></td>
+            <td data-label="Kriteria">${(d.tags || []).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('') || '-'}</td>
+            <td data-label="Pemilik">${escapeHtml(d.pemilik || '-')}</td>
+            <td data-label="Status">${badgeStatus(d.statusPersetujuan)}</td>
+            <td data-label="Catatan">${escapeHtml(d.catatanRevisi || '-')}</td>
+            <td data-label="Keputusan"><div style="display:flex;gap:0.35rem;">
+              ${href ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Cek</a>`:''}
+              <button type="button" class="btn btn-primary btn-sm" data-rev="${escapeHtml(d.id)}">Tinjau</button>
+            </div></td>
+          </tr>`;
+        }).join('') : '<tr><td colspan="7" class="empty-state">Tidak ada dokumen menunggu persetujuan.</td></tr>';
+
+        const logs = logRes.logs || [];
+        document.getElementById('lTableBody').innerHTML = logs.length ? logs.map(l => `<tr>
+          <td data-label="Waktu" class="mono">${escapeHtml(l.timestamp)}</td>
+          <td data-label="Aktor">${escapeHtml(l.actor)}</td>
+          <td data-label="ID" class="mono">${escapeHtml(l.idDokumen)}</td>
+          <td data-label="Aksi"><span class="badge badge-neutral">${escapeHtml(l.aksi)}</span></td>
+          <td data-label="Perubahan">${escapeHtml(l.statusLama)} → <strong>${escapeHtml(l.statusBaru)}</strong></td>
+          <td data-label="Catatan">${escapeHtml(l.catatan)}</td>
+        </tr>`).join('') : '<tr><td colspan="6" class="empty-state">Belum ada log aktivitas.</td></tr>';
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    document.getElementById('qTableBody').addEventListener('click', e => {
+      const btn = e.target.closest('[data-rev]'); if (!btn) return;
+      const d = queueCache.find(x => x.id === btn.dataset.rev); if (!d) return;
+      document.getElementById('rDocId').value = d.id;
+      document.getElementById('rDocSummary').textContent = `${d.id} — ${d.judul}`;
+      document.getElementById('rStatus').value = 'Disetujui (Final)';
+      document.getElementById('rCatatan').value = d.catatanRevisi || '';
+      reviewDialog.showModal();
+    });
+
+    document.getElementById('reviewForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitReview'); btn.disabled = true;
+      try {
+        await apiCall('updateStatus', {
+          id: document.getElementById('rDocId').value,
+          statusBaru: document.getElementById('rStatus').value,
+          catatan: document.getElementById('rCatatan').value.trim()
+        });
+        reviewDialog.close(); showToast('Status persetujuan diperbarui.', 'success'); loadApprovalTab();
+      } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; }
+    });
+
+    // ===== TAB 5: KELOLA PENGGUNA =====
+    async function loadUsersTab() {
+      try {
+        const res = await apiCall('getUsers');
+        usersCache = res.users || [];
+        const tb = document.getElementById('uTableBody');
+        tb.innerHTML = usersCache.length ? usersCache.map(u => `<tr>
+          <td data-label="Username" class="mono"><strong>${escapeHtml(u.username)}</strong></td>
+          <td data-label="Nama">${escapeHtml(u.nama)}</td>
+          <td data-label="Email">${escapeHtml(u.email || '-')}</td>
+          <td data-label="Jabatan">${escapeHtml(u.jabatan || '-')}</td>
+          <td data-label="Hak Akses"><span class="badge badge-info">${escapeHtml(u.hakAkses)}</span></td>
+          <td data-label="Status">${u.status === 'Aktif' ? '<span class="badge badge-success">Aktif</span>' : '<span class="badge badge-danger">Nonaktif</span>'}</td>
+          <td data-label="Aksi"><button type="button" class="btn btn-secondary btn-sm" data-u="${escapeHtml(u.username)}">Edit / Reset Pass</button></td>
+        </tr>`).join('') : '<tr><td colspan="7" class="empty-state">Belum ada pengguna.</td></tr>';
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function openUserModal(u) {
+      document.getElementById('userForm').reset();
+      if (u) {
+        document.getElementById('userDialogTitle').textContent = 'Edit Pengguna · ' + u.username;
+        document.getElementById('uUsername').value = u.username; document.getElementById('uUsername').readOnly = true;
+        document.getElementById('uNama').value = u.nama; document.getElementById('uEmail').value = u.email;
+        document.getElementById('uJabatan').value = u.jabatan; document.getElementById('uAkses').value = u.hakAkses || 'Asesor';
+        document.getElementById('uStatus').value = u.status || 'Aktif';
+      } else {
+        document.getElementById('userDialogTitle').textContent = 'Tambah Pengguna Baru';
+        document.getElementById('uUsername').readOnly = false;
+      }
+      userDialog.showModal();
+    }
+
+    document.getElementById('btnAddUser').addEventListener('click', () => openUserModal(null));
+    document.getElementById('uTableBody').addEventListener('click', e => {
+      const btn = e.target.closest('[data-u]'); if (!btn) return;
+      const u = usersCache.find(x => x.username === btn.dataset.u); if (u) openUserModal(u);
+    });
+
+    document.getElementById('userForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveUser'); btn.disabled = true;
+      try {
+        await apiCall('saveUser', {
+          username: document.getElementById('uUsername').value.trim(),
+          password: document.getElementById('uPassword').value,
+          nama: document.getElementById('uNama').value.trim(),
+          email: document.getElementById('uEmail').value.trim(),
+          jabatan: document.getElementById('uJabatan').value.trim(),
+          hakAkses: document.getElementById('uAkses').value,
+          status: document.getElementById('uStatus').value
+        });
+        userDialog.close(); showToast('Data pengguna disimpan.', 'success'); loadUsersTab();
+      } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; }
+    });
+
+    // ===== GANTI PASSWORD =====
+    document.getElementById('btnOpenPass').addEventListener('click', () => {
+      document.getElementById('passForm').reset(); passDialog.showModal();
+    });
+    document.getElementById('passForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('btnSavePass'); btn.disabled = true;
+      try {
+        await apiCall('changePassword', { oldPassword: document.getElementById('pOld').value, newPassword: document.getElementById('pNew').value });
+        passDialog.close(); showToast('Password berhasil diperbarui.', 'success');
+      } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; }
+    });
+
+    // ===== INIT =====
+    (async function init() {
+      if (AUTH_TOKEN && API_URL) {
+        try {
+          const res = await apiCall('me');
+          enterApp(res.user);
+          return;
+        } catch (_) {}
+      }
+      showLogin('');
+    })();
+  </script>
+</body>
+</html>
